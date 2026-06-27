@@ -1,6 +1,6 @@
 import { BadRequestException, Inject, Injectable } from '@nestjs/common';
 import { desc } from 'drizzle-orm';
-import sanitizeHtml from 'sanitize-html';
+import { sanitizeText } from '../common/security/sanitize';
 import { CreateAppReviewDto } from './dto/create-app-review.dto';
 import { DB } from '../db/db.module';
 import type { Db } from '../db/db.module';
@@ -24,15 +24,8 @@ export class ReviewsService {
   }
 
   async createPublicReview(dto: CreateAppReviewDto, userId?: string) {
-    const comment = sanitizeHtml(dto.comment, {
-      allowedTags: [],
-      allowedAttributes: {},
-    }).trim();
-
-    const reviewerName = sanitizeHtml(dto.reviewerName, {
-      allowedTags: [],
-      allowedAttributes: {},
-    }).trim();
+    const comment = sanitizeText(dto.comment);
+    const reviewerName = sanitizeText(dto.reviewerName);
 
     if (!comment || !reviewerName) {
       throw new BadRequestException('Reviewer name and comment are required.');

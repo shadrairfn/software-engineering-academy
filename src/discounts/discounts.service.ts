@@ -7,6 +7,7 @@ import {
 } from '@nestjs/common';
 import { eq, sql } from 'drizzle-orm';
 import { isUniqueViolation } from '../common/errors/is-unique-violation';
+import { normalizeCode } from '../common/security/sanitize';
 import { DB } from '../db/db.module';
 import type { Db, DbExecutor } from '../db/db.module';
 import { discountRedemptions, promos, vouchers } from '../db/schema';
@@ -45,7 +46,7 @@ export class DiscountsService {
       const [voucher] = await this.db
         .insert(vouchers)
         .values({
-          code: dto.code.trim().toUpperCase(),
+          code: normalizeCode(dto.code),
           valueType: dto.valueType,
           value: dto.value,
           maxDiscount: dto.maxDiscount ?? null,
@@ -76,7 +77,7 @@ export class DiscountsService {
       const [promo] = await this.db
         .insert(promos)
         .values({
-          code: dto.code.trim().toUpperCase(),
+          code: normalizeCode(dto.code),
           valueType: dto.valueType,
           value: dto.value,
           maxDiscount: dto.maxDiscount ?? null,
@@ -130,7 +131,7 @@ export class DiscountsService {
       };
     }
 
-    const normalizedCode = code.trim().toUpperCase();
+    const normalizedCode = normalizeCode(code);
     const now = new Date();
 
     const [voucher] = await db

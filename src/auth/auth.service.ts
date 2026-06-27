@@ -12,6 +12,7 @@ import type { JwtSignOptions } from '@nestjs/jwt';
 import * as argon2 from 'argon2';
 import { and, eq, or } from 'drizzle-orm';
 import { isUniqueViolation } from '../common/errors/is-unique-violation';
+import { sanitizeText } from '../common/security/sanitize';
 import { DB } from '../db/db.module';
 import type { Db } from '../db/db.module';
 import { authSessions, carts, userRoles, users, wallets } from '../db/schema';
@@ -46,7 +47,7 @@ export class AuthService {
           .values({
             username,
             email,
-            fullName: dto.fullName.trim(),
+            fullName: sanitizeText(dto.fullName),
             passwordHash,
           })
           .returning({

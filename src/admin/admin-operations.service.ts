@@ -25,6 +25,17 @@ const ACTIVE_OVERDUE_STATUSES = [
 ] as const;
 
 type OverdueActionType = typeof overdueActions.$inferInsert.actionType;
+type OverdueHandlingResult = {
+  orderId: string;
+  orderNumber: string;
+  previousStatus: typeof orders.$inferSelect.currentStatus;
+  newStatus: 'DIKEMBALIKAN';
+  refundAmount: number;
+  walletBalanceAfter: number;
+  stockRestored: boolean;
+  sellerIncomeReversed: boolean;
+  driverEarningReversed: boolean;
+};
 
 @Injectable()
 export class AdminOperationsService {
@@ -148,7 +159,7 @@ export class AdminOperationsService {
     const now = options?.now ?? new Date();
     const actionType = options?.actionType ?? 'AUTO_REFUND_RETURN';
     const overdueOrders = await this.listOverdueOrders(now);
-    const results = [];
+    const results: OverdueHandlingResult[] = [];
 
     for (const order of overdueOrders) {
       const result = await this.returnAndRefundOrder(order.id, {
@@ -172,7 +183,7 @@ export class AdminOperationsService {
   private async returnAndRefundOrder(
     orderId: string,
     options: { actionType: OverdueActionType; actorUserId: string | null; now: Date },
-  ) {
+  ): Promise<OverdueHandlingResult | null> {
     return this.db.transaction(async (tx) => {
       const [returnedOrder] = await tx
         .update(orders)
@@ -274,7 +285,7 @@ export class AdminOperationsService {
         orderId,
         orderNumber: returnedOrder.orderNumber,
         previousStatus: returnedOrder.currentStatus,
-        newStatus: 'DIKEMBALIKAN',
+        newStatus: 'DIKEMBALIKAN' as const,
         refundAmount: returnedOrder.finalTotal,
         walletBalanceAfter: updatedWallet.balance,
         stockRestored: true,

@@ -1,5 +1,6 @@
 import { Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { and, desc, eq } from 'drizzle-orm';
+import { sanitizeText } from '../common/security/sanitize';
 import { DB } from '../db/db.module';
 import type { Db, DbExecutor } from '../db/db.module';
 import { buyerAddresses, carts, walletTransactions, wallets } from '../db/schema';
@@ -95,12 +96,12 @@ export class BuyersService {
         .insert(buyerAddresses)
         .values({
           buyerId,
-          recipientName: dto.recipientName.trim(),
-          phone: dto.phone.trim(),
-          addressLine: dto.addressLine.trim(),
-          city: dto.city.trim(),
-          province: dto.province.trim(),
-          postalCode: dto.postalCode.trim(),
+          recipientName: sanitizeText(dto.recipientName),
+          phone: sanitizeText(dto.phone),
+          addressLine: sanitizeText(dto.addressLine),
+          city: sanitizeText(dto.city),
+          province: sanitizeText(dto.province),
+          postalCode: sanitizeText(dto.postalCode),
           isDefault: dto.isDefault ?? false,
         })
         .returning();

@@ -1,5 +1,6 @@
 import { BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { and, desc, eq } from 'drizzle-orm';
+import { sanitizeText } from '../common/security/sanitize';
 import { DB } from '../db/db.module';
 import type { Db } from '../db/db.module';
 import { products, stores } from '../db/schema';
@@ -36,8 +37,8 @@ export class ProductsService {
       .insert(products)
       .values({
         storeId: store.id,
-        name: dto.name.trim(),
-        description: dto.description.trim(),
+        name: sanitizeText(dto.name),
+        description: sanitizeText(dto.description),
         price: dto.price,
         stock: dto.stock,
       })
@@ -115,11 +116,11 @@ export class ProductsService {
     }> = {};
 
     if (dto.name !== undefined) {
-      changes.name = dto.name.trim();
+      changes.name = sanitizeText(dto.name);
     }
 
     if (dto.description !== undefined) {
-      changes.description = dto.description.trim();
+      changes.description = sanitizeText(dto.description);
     }
 
     if (dto.price !== undefined) {

@@ -6,6 +6,7 @@ import {
 } from '@nestjs/common';
 import { and, desc, eq } from 'drizzle-orm';
 import { isUniqueViolation } from '../common/errors/is-unique-violation';
+import { sanitizeNullableText, sanitizeText } from '../common/security/sanitize';
 import { DB } from '../db/db.module';
 import type { Db } from '../db/db.module';
 import { products, stores } from '../db/schema';
@@ -30,8 +31,8 @@ export class SellersService {
   }
 
   async createOrUpdateMyStore(sellerId: string, dto: UpsertStoreDto) {
-    const name = dto.name.trim();
-    const description = dto.description?.trim() || null;
+    const name = sanitizeText(dto.name);
+    const description = sanitizeNullableText(dto.description);
 
     try {
       const [store] = await this.db
