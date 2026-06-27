@@ -1,0 +1,39 @@
+import { Module } from '@nestjs/common';
+import { AppController } from './app.controller';
+import { AppService } from './app.service';
+import { AuthModule } from './auth/auth.module';
+import { BuyersModule } from './buyers/buyers.module';
+import { CatalogModule } from './catalog/catalog.module';
+import { CartModule } from './cart/cart.module';
+import { CheckoutModule } from './checkout/checkout.module';
+import { ConfigModule } from '@nestjs/config';
+import { DbModule } from './db/db.module';
+import { DiscountsModule } from './discounts/discounts.module';
+import { OrdersModule } from './orders/orders.module';
+import { ProductsModule } from './products/products.module';
+import { ReportsModule } from './reports/reports.module';
+import { ReviewsModule } from './reviews/reviews.module';
+import { SellersModule } from './sellers/sellers.module';
+
+@Module({
+  imports: [
+    ConfigModule.forRoot({
+      isGlobal: true,
+    }),
+    DbModule,
+    AuthModule,
+    CatalogModule,
+    ReviewsModule,
+    SellersModule,
+    ProductsModule,
+    BuyersModule,
+    CartModule,
+    CheckoutModule,
+    DiscountsModule,
+    OrdersModule,
+    ReportsModule,
+  ],
+  controllers: [AppController],
+  providers: [AppService],
+})
+export class AppModule {}
