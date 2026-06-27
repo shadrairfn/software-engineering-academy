@@ -9,6 +9,7 @@ import { CheckoutModule } from './checkout/checkout.module';
 import { ConfigModule } from '@nestjs/config';
 import { DbModule } from './db/db.module';
 import { DiscountsModule } from './discounts/discounts.module';
+import { DriversModule } from './drivers/drivers.module';
 import { OrdersModule } from './orders/orders.module';
 import { ProductsModule } from './products/products.module';
 import { ReportsModule } from './reports/reports.module';
@@ -30,6 +31,7 @@ import { SellersModule } from './sellers/sellers.module';
     CartModule,
     CheckoutModule,
     DiscountsModule,
+    DriversModule,
     OrdersModule,
     ReportsModule,
   ],
